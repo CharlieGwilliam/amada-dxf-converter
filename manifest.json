@@ -1,0 +1,10 @@
+{
+  "name": "AMADA DXF Converter",
+  "short_name": "AMADA DXF",
+  "description": "AMADA DXF Converter by Charlie Gwilliam",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1E1E1E",
+  "theme_color": "#E60012",
+  "orientation": "landscape"
+}

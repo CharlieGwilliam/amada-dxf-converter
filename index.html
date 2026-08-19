@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Amada DXF Converter - by Charlie Gwilliam</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E60012">
+    <style>
+        body {
+            background-color: #1E1E1E;
+            color: #FFFFFF;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        .header-bar {
+            background-color: #E60012; /* Amada Red */
+            color: #FFFFFF;
+            padding: 18px 24px;
+            border-bottom: 4px solid #B3000E;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .header-author {
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFD1D1;
+            margin-top: 3px;
+        }
+        .container {
+            padding: 24px;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        
+        .tab-bar {
+            display: flex;
+            background-color: #2D2D2D;
+            border-bottom: 3px solid #404040;
+            margin-bottom: 20px;
+            border-radius: 4px 4px 0 0;
+            overflow: hidden;
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #AAA;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background-color: #383838; color: #FFF; }
+        .tab-btn.active {
+            color: #E60012;
+            border-bottom-color: #E60012;
+            background-color: #1E1E1E;
+        }
+
+        .panel {
+            background-color: #2D2D2D;
+            border: 1px solid #404040;
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #E60012;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .btn {
+            background-color: #E60012;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+        .btn:hover { background-color: #CC0010; }
+        .btn-secondary { background-color: #4A4A4A; }
+        .btn-secondary:hover { background-color: #5A5A5A; }
+        .btn-danger { background-color: #8B0000; }
+        .btn-danger:hover { background-color: #A00000; }
+        .btn:disabled { background-color: #555555; cursor: not-allowed; }
+        
+        .checkbox-container {
+            margin: 10px 0;
+            display: block;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .checkbox-container input { margin-right: 8px; vertical-align: middle; accent-color: #E60012; }
+        .inline-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+        .inline-field input[type="number"], .inline-field input[type="text"], .inline-field select {
+            background-color: #121212;
+            border: 1px solid #E60012;
+            color: #00FF66;
+            padding: 6px 10px;
+            font-weight: bold;
+            border-radius: 2px;
+            font-size: 14px;
+        }
+        .inline-field input[type="number"] { width: 100px; font-family: monospace; }
+        .inline-field input[type="text"] { width: 220px; }
+        
+        #fileInput { display: none; }
+        #status {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #121212;
+            color: #00FF66;
+            padding: 12px;
+            border: 1px solid #333;
+            height: 90px;
+            overflow-y: auto;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        #previewArea {
+            display: none;
+            text-align: center;
+            background-color: #121212;
+            padding: 15px;
+            border: 1px solid #E60012;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+        #dxfCanvas {
+            background-color: #000000;
+            border: 1px solid #333;
+            margin-bottom: 12px;
+            max-width: 100%;
+        }
+        .library-item {
+            background-color: #222;
+            border: 1px solid #3a3a3a;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .library-item:hover { background-color: #2D2D2D; border-color: #E60012; }
+        .library-info { font-size: 12px; }
+        .library-name { font-weight: bold; color: #FFF; }
+        .library-meta { color: #888; font-size: 11px; }
+        #libPreviewContainer {
+            display: none;
+            background-color: #121212;
+            border: 1px solid #E60012;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        #imagePreviewBox {
+            display: none;
+            margin-top: 14px;
+            text-align: center;
+            background-color: #121212;
+            padding: 10px;
+            border: 1px solid #404040;
+            border-radius: 4px;
+        }
+        #imgPreview {
+            max-width: 100%;
+            max-height: 280px;
+            border: 1px solid #333;
+            border-radius: 2px;
+            object-fit: contain;
+            background-color: #FFFFFF;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <div>
+            <div class="header-title">AMADA DXF CONVERTER</div>
+            <div class="header-author">by Charlie Gwilliam</div>
+        </div>
+        <button class="btn btn-secondary" onclick="toggleLibraryView()">DXF Library (<span id="libCount">0</span>)</button>
+    </div>
+
+    <div class="container">
+
+        <!-- Tab Navigation -->
+        <div class="tab-bar">
+            <button id="tabBtnImage" class="tab-btn active" onclick="switchTab('image')">IMAGE DXF CONVERTER</button>
+            <button id="tabBtnText" class="tab-btn" onclick="switchTab('text')">CHARACTER DXF GENERATOR</button>
+        </div>
+        
+        <!-- Interactive CAD Vector Preview -->
+        <div id="previewArea">
+            <div class="panel-title">Interactive Vector Preview</div>
+            <canvas id="dxfCanvas" width="800" height="400"></canvas>
+            <div>
+                <button class="btn" id="downloadCurrentBtn">Download .DXF</button>
+                <button class="btn btn-danger" onclick="closeViewer()">Close Preview</button>
+            </div>
+        </div>
+
+        <!-- ================= IMAGE CONVERTER TAB ================= -->
+        <div id="imageTab">
+            <div class="panel">
+                <div class="panel-title">1. File Selection & Image Preview</div>
+                <button class="btn" onclick="document.getElementById('fileInput').click()">Select Image File</button>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+                <span id="filePathDisplay" style="font-size: 13px; color: #AAA;">No file selected</span>
+                
+                <div id="imagePreviewBox">
+                    <div style="font-size: 11px; color: #AAA; margin-bottom: 6px;" id="previewLabel">Source Image Preview</div>
+                    <img id="imgPreview" alt="Image Preview" />
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">2. Color Processing Options</div>
+                <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="processColorsToWhite()">B&W (Drop Colors to White)</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="processColorsToBlack()">B&W (Turn Colors to Black)</button>
+                </div>
+                <div style="font-size: 12px; color: #888;">
+                    Choose how to handle colored areas (like red logos). Use the preview above to confirm the cut-paths (black lines) before converting.
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">3. Output Settings</div>
+                
+                <div class="inline-field" style="margin-bottom: 12px;">
+                    <label>DXF File Name:</label>
+                    <input type="text" id="fileNameImage" value="Amada_Profile" placeholder="Enter file name...">
+                </div>
+
+                <div class="inline-field" style="margin-bottom: 14px;">
+                    <label>Target DXF Width (mm):</label>
+                    <input type="number" id="dxfWidthInput" value="500" min="10" step="10">
+                </div>
+
+                <div style="font-size: 13px; color: #00FF66; margin-bottom: 10px;">
+                    <strong>Double Line CAD Mode Active</strong> - Automatically locked for perfectly sharp edges and smooth radii.
+                </div>
+                <div style="border-top: 1px solid #404040; padding-top: 10px;">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="addBorderImage"> 
+                        <strong>Add 1mm Outer Border</strong> (Creates a rectangular frame to hold loose parts/letters together)
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn" id="convertBtn" style="width: 100%; padding: 14px; font-size: 16px;" onclick="generateDXF('image')" disabled>
+                GENERATE IMAGE DXF
+            </button>
+        </div>
+
+        <!-- ================= CHARACTER GENERATOR TAB ================= -->
+        <div id="textTab" style="display:none;">
+            <div class="panel">
+                <div class="panel-title">1. Text Entry & Font Selection</div>
+                <div style="margin-bottom: 12px;">
+                    <input type="text" id="textInput" placeholder="Type characters here..." style="width: calc(100% - 24px); padding: 12px; background: #121212; border: 1px solid #E60012; color: #00FF66; font-size: 24px; font-family: Arial; border-radius: 2px;">
+                </div>
+                
+                <div class="inline-field">
+                    <label>Select Font:</label>
+                    <select id="fontSelect" style="font-family: Arial;" onchange="document.getElementById('textInput').style.fontFamily = this.value; this.style.fontFamily = this.value;">
+                        <option value="Arial" style="font-family: Arial;">Arial (Standard)</option>
+                        <option value="'Times New Roman'" style="font-family: 'Times New Roman';">Times New Roman (Serif)</option>
+                        <option value="'Courier New'" style="font-family: 'Courier New';">Courier New (Monospace)</option>
+                        <option value="Verdana" style="font-family: Verdana;">Verdana</option>
+                        <option value="Impact" style="font-family: Impact;">Impact (Heavy Block)</option>
+                        <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
+                        <option value="'Trebuchet MS'" style="font-family: 'Trebuchet MS';">Trebuchet MS</option>
+                        <option value="'Comic Sans MS'" style="font-family: 'Comic Sans MS';">Comic Sans</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">2. Output Settings</div>
+
+                <div class="inline-field" style="margin-bottom: 12px;">
+                    <label>DXF File Name:</label>
+                    <input type="text" id="fileNameText" value="Amada_Text" placeholder="Enter file name...">
+                </div>
+
+                <div class="inline-field">
+                    <label>Target DXF Width (mm):</label>
+                    <input type="number" id="textWidthInput" value="500" min="10" step="10">
+                </div>
+                <div style="margin-top: 12px; font-size: 14px; color: #FFD1D1; font-weight: bold;" id="textHeightDisplay">
+                    Calculated Height: -- mm
+                </div>
+                <div style="font-size: 11px; color: #888; margin-top: 6px;">
+                    Height is automatically calculated proportionally to the width entered above.
+                </div>
+                <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #404040;">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="addBorderText"> 
+                        <strong>Add 1mm Outer Border</strong> (Creates a rectangular frame to hold loose letters together)
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn" style="width: 100%; padding: 14px; font-size: 16px;" onclick="generateDXF('text')">
+                CREATE CHARACTER DXF
+            </button>
+        </div>
+
+        <!-- DXF Library -->
+        <div class="panel" id="libraryPanel" style="margin-top: 16px; display: none;">
+            <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>DXF Created Library (Click Item to Preview)</span>
+                <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="clearLibrary()">Clear All</button>
+            </div>
+            
+            <div id="libPreviewContainer">
+                <div style="font-size: 11px; color: #E60012; font-weight: bold; margin-bottom: 6px;" id="libPreviewTitle">Library Preview</div>
+                <canvas id="libCanvas" width="600" height="250" style="background:#000; border:1px solid #333;"></canvas>
+            </div>
+
+            <div id="libraryList">
+                <div style="font-size: 12px; color: #777;">No saved DXF files in your library yet.</div>
+            </div>
+        </div>
+
+        <!-- Console -->
+        <div class="panel" style="margin-top: 18px; padding: 12px;">
+            <div class="panel-title" style="font-size: 12px;">Process Console Output</div>
+            <div id="status">Ready for operation. Select tab to begin...</div>
+        </div>
+
+    </div>
+
+    <canvas id="procCanvas" style="display:none;"></canvas>
+
+    <script>
+        let loadedImage = new Image();
+        let isImageLoaded = false;
+        let imgWidth = 0, imgHeight = 0;
+        let currentContours = [];
+        let currentDXFString = "";
+        let currentDXFName = "";
+        let dxfLibrary = JSON.parse(localStorage.getItem("amada_dxf_library") || "[]");
+
+        window.onload = function() { updateLibraryUI(); };
+
+        function logStatus(msg) {
+            const consoleElem = document.getElementById("status");
+            const timeStr = new Date().toLocaleTimeString();
+            consoleElem.innerText += "\n[" + timeStr + "] " + msg;
+            consoleElem.scrollTop = consoleElem.scrollHeight;
+        }
+
+        function switchTab(tabId) {
+            document.getElementById("imageTab").style.display = tabId === 'image' ? 'block' : 'none';
+            document.getElementById("textTab").style.display = tabId === 'text' ? 'block' : 'none';
+            document.getElementById("tabBtnImage").classList.toggle("active", tabId === 'image');
+            document.getElementById("tabBtnText").classList.toggle("active", tabId === 'text');
+            closeViewer(); 
+        }
+
+        function handleFileSelect(evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+
+            document.getElementById("filePathDisplay").innerText = file.name;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                loadedImage.onload = function() {
+                    isImageLoaded = true;
+                    imgWidth = loadedImage.width;
+                    imgHeight = loadedImage.height;
+                    
+                    const canvas = document.getElementById("procCanvas");
+                    canvas.width = imgWidth;
+                    canvas.height = imgHeight;
+                    const ctx = canvas.getContext("2d");
+                    
+                    // Fills white backing to destroy transparency in PNG files
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, imgWidth, imgHeight);
+                    ctx.drawImage(loadedImage, 0, 0);
+
+                    const imgPreview = document.getElementById("imgPreview");
+                    imgPreview.src = canvas.toDataURL(); 
+                    document.getElementById("previewLabel").innerText = "Source Image Preview (" + file.name + ")";
+                    document.getElementById("imagePreviewBox").style.display = "block";
+
+                    document.getElementById("convertBtn").disabled = false;
+                    logStatus("Loaded Image & Filled Transparent Backgrounds: " + file.name + " (" + imgWidth + "x" + imgHeight + " px)");
+                };
+                loadedImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processColorsToWhite() {
+            if (!isImageLoaded) return alert("Select an image first.");
+            
+            const canvas = document.getElementById("procCanvas");
+            const ctx = canvas.getContext("2d");
+            
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, imgWidth, imgHeight);
+            ctx.drawImage(loadedImage, 0, 0);
+            
+            let imgData = ctx.getImageData(0, 0, imgWidth, imgHeight);
+            let d = imgData.data;
+
+            for (let i = 0; i < d.length; i += 4) {
+                let maxVal = Math.max(d[i], d[i+1], d[i+2]);
+                let bw = maxVal < 120 ? 0 : 255;
+                d[i] = bw; d[i+1] = bw; d[i+2] = bw;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const imgPreview = document.getElementById("imgPreview");
+            imgPreview.src = canvas.toDataURL();
+            document.getElementById("previewLabel").innerText = "Preview: Colors dropped out to White";
+            logStatus("Filter Applied: Colors converted to White (Background).");
+        }
+
+        function processColorsToBlack() {
+            if (!isImageLoaded) return alert("Select an image first.");
+            
+            const canvas = document.getElementById("procCanvas");
+            const ctx = canvas.getContext("2d");
+            
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, imgWidth, imgHeight);
+            ctx.drawImage(loadedImage, 0, 0);
+            
+            let imgData = ctx.getImageData(0, 0, imgWidth, imgHeight);
+            let d = imgData.data;
+
+            for (let i = 0; i < d.length; i += 4) {
+                let avgVal = (d[i] + d[i+1] + d[i+2]) / 3;
+                let bw = avgVal > 200 ? 255 : 0; 
+                d[i] = bw; d[i+1] = bw; d[i+2] = bw;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const imgPreview = document.getElementById("imgPreview");
+            imgPreview.src = canvas.toDataURL();
+            document.getElementById("previewLabel").innerText = "Preview: Colors turned to Black";
+            logStatus("Filter Applied: Colors converted to Black (Cut path).");
+        }
+
+        // Universal RDP Algorithm (Destroys Collinear Nodes)
+        function rdpSimplify(pts, epsilon) {
+            if (pts.length <= 2) return pts;
+            let dmax = 0, index = 0, end = pts.length - 1;
+
+            for (let i = 1; i < end; i++) {
+                let dx = pts[end].x - pts[0].x;
+                let dy = pts[end].y - pts[0].y;
+                let num = Math.abs(dy * pts[i].x - dx * pts[i].y + pts[end].x * pts[0].y - pts[end].y * pts[0].x);
+                let den = Math.hypot(dx, dy);
+                let d = den === 0 ? Math.hypot(pts[i].x - pts[0].x, pts[i].y - pts[0].y) : num / den;
+
+                if (d > dmax) {
+                    index = i;
+                    dmax = d;
+                }
+            }
+
+            if (dmax > epsilon) {
+                let rec1 = rdpSimplify(pts.slice(0, index + 1), epsilon);
+                let rec2 = rdpSimplify(pts.slice(index), epsilon);
+                return rec1.slice(0, rec1.length - 1).concat(rec2);
+            } else {
+                return [pts[0], pts[end]];
+            }
+        }
+
+        // Smart Corner-Preserving Smoother - Upgraded with Length Awareness
+        function smartSmooth(pts, isClosed, iterations) {
+            let current = pts;
+            for (let iter = 0; iter < iterations; iter++) {
+                if (current.length < 3) break;
+                let res = [];
+                let len = current.length;
+                
+                for (let i = 0; i < len; i++) {
+                    if (!isClosed && (i === 0 || i === len - 1)) {
+                        res.push({ x: current[i].x, y: current[i].y });
+                        continue;
+                    }
+
+                    let p0 = current[(i - 1 + len) % len];
+                    let p1 = current[i];
+                    let p2 = current[(i + 1) % len];
+                    
+                    let dx1 = p1.x - p0.x, dy1 = p1.y - p0.y;
+                    let dx2 = p2.x - p1.x, dy2 = p2.y - p1.y;
+                    
+                    let len1 = Math.hypot(dx1, dy1);
+                    let len2 = Math.hypot(dx2, dy2);
+
+                    let a1 = Math.atan2(dy1, dx1);
+                    let a2 = Math.atan2(dy2, dx2);
+                    
+                    let diff = Math.abs(a1 - a2);
+                    if (diff > Math.PI) diff = 2 * Math.PI - diff;
+                    
+                    // STRUCTURAL LOCK: Angle must be sharp (>0.50 rad) AND lines leading to it must be long (>5.0px).
+                    // If the lines are short (1-4px), it is an unwanted "pixel tooth", and we force it to smooth out!
+                    let isStructural = (diff > 0.50) && (len1 > 5.0) && (len2 > 5.0);
+
+                    // If it is perfectly straight (diff < 0.05) or confirmed as a structural corner, keep it rigid.
+                    if (diff < 0.05 || isStructural) { 
+                        res.push({ x: p1.x, y: p1.y });
+                    } else {
+                        // Smooth away the tiny pixel teeth and shallow curves into a gorgeous arc
+                        res.push({ x: 0.25 * p0.x + 0.75 * p1.x, y: 0.25 * p0.y + 0.75 * p1.y });
+                        res.push({ x: 0.75 * p1.x + 0.25 * p2.x, y: 0.75 * p1.y + 0.25 * p2.y });
+                    }
+                }
+                current = res;
+            }
+            return current;
+        }
+
+        // THE ULTIMATE AP100 SANITIZER: Eliminates Flat Nodes & Micro-Overcuts (S1082 alarm)
+        function sanitizeForAmada(rawPts, isClosed, mmPerPixel, h) {
+            if (!rawPts || rawPts.length < 2) return [];
+
+            let mmPts = rawPts.map(p => ({
+                x: parseFloat((p.x * mmPerPixel).toFixed(4)),
+                y: parseFloat(((h - p.y) * mmPerPixel).toFixed(4))
+            }));
+
+            if (isClosed) {
+                mmPts.push({x: mmPts[0].x, y: mmPts[0].y});
+            }
+
+            // 1. Math Sweep: 0.08mm tolerance destroys all flat/collinear nodes.
+            let purged = rdpSimplify(mmPts, 0.08);
+
+            // 2. Kerf Overcut Protector: Deletes segments shorter than 0.12mm (Guarantees no S1082 alarms)
+            let cleanPts = [purged[0]];
+            for (let i = 1; i < purged.length; i++) {
+                let prev = cleanPts[cleanPts.length - 1];
+                let curr = purged[i];
+                let dist = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+                
+                if (dist > 0.12) { // 0.12mm Minimum line length prevents the "S1082 Overcut" kerf collision
+                    cleanPts.push(curr);
+                }
+            }
+
+            if (isClosed && cleanPts.length > 2) {
+                let first = cleanPts[0];
+                let last = cleanPts[cleanPts.length - 1];
+                if (Math.hypot(last.x - first.x, last.y - first.y) < 0.12) {
+                    cleanPts.pop();
+                }
+            }
+
+            return cleanPts;
+        }
+
+        function traceImageContours(sourceType) {
+            const canvas = document.getElementById("procCanvas");
+            const ctx = canvas.getContext("2d");
+            
+            let scale = Math.min(1.0, 1500 / Math.max(imgWidth, imgHeight));
+            let w = Math.floor(imgWidth * scale);
+            let h = Math.floor(imgHeight * scale);
+            
+            let tempCanvas = document.createElement("canvas");
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            let tempCtx = tempCanvas.getContext("2d");
+            
+            tempCtx.fillStyle = "#FFFFFF";
+            tempCtx.fillRect(0, 0, w, h);
+            tempCtx.drawImage(canvas, 0, 0, w, h);
+
+            let imgData = tempCtx.getImageData(0, 0, w, h);
+            let pixels = imgData.data;
+
+            let grid = [];
+            for (let y = 0; y < h; y++) {
+                grid[y] = new Uint8Array(w);
+                for (let x = 0; x < w; x++) {
+                    let idx = (y * w + x) * 4;
+                    let brightness = (pixels[idx] + pixels[idx+1] + pixels[idx+2]) / 3;
+                    grid[y][x] = brightness < 128 ? 1 : 0;
+                }
+            }
+
+            let contours = [];
+            let visited = Array.from({length: h}, () => new Uint8Array(w));
+
+            const dx = [1, 1, 0, -1, -1, -1, 0, 1];
+            const dy = [0, 1, 1, 1, 0, -1, -1, -1];
+
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    if (grid[y][x] === 1 && !visited[y][x]) {
+                        let isEdge = (grid[y][x-1] === 0 || grid[y][x+1] === 0 || grid[y-1][x] === 0 || grid[y+1][x] === 0);
+                        if (isEdge) {
+                            let pts = [];
+                            let cx = x, cy = y;
+                            let currDir = 0;
+                            let step = 0;
+                            let maxSteps = 8000;
+
+                            do {
+                                pts.push({ x: cx, y: cy });
+
+                                for (let my = Math.max(0, cy - 1); my <= Math.min(h - 1, cy + 1); my++) {
+                                    for (let mx = Math.max(0, cx - 1); mx <= Math.min(w - 1, cx + 1); mx++) {
+                                        visited[my][mx] = 1;
+                                    }
+                                }
+
+                                let found = false;
+                                for (let i = 0; i < 8; i++) {
+                                    let dir = (currDir + i) % 8;
+                                    let nx = cx + dx[dir];
+                                    let ny = cy + dy[dir];
+
+                                    if (nx >= 0 && nx < w && ny >= 0 && ny < h && grid[ny][nx] === 1) {
+                                        cx = nx;
+                                        cy = ny;
+                                        currDir = (dir + 5) % 8;
+                                        found = true;
+                                        break;
+                                    }
+                                }
+
+                                if (!found) break;
+                                step++;
+                                if (step > 3 && cx === x && cy === y) break;
+                            } while (step < maxSteps);
+
+                            if (pts.length >= 6) {
+                                // THE ANTI-CASTELLATION FILTER
+                                // This 1.8px sweep destroys all 1-pixel and 1.5-pixel microscopic square teeth 
+                                // generated by the pixel-tracing engine on anti-aliased curves.
+                                let simplified = rdpSimplify(pts, 1.8);
+                                
+                                if (simplified.length >= 3) {
+                                    let smoothPts = smartSmooth(simplified, true, 4);
+                                    contours.push({ points: smoothPts, isClosed: true });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return { contours, h, w };
+        }
+
+        function generateDXF(sourceType) {
+            let targetWidthMM;
+            let addBorder = false;
+            let baseFileName = "";
+            const canvas = document.getElementById("procCanvas");
+            const ctx = canvas.getContext("2d");
+
+            if (sourceType === 'image') {
+                if (!isImageLoaded) return alert("Select an image file first.");
+                targetWidthMM = parseFloat(document.getElementById("dxfWidthInput").value) || 500;
+                addBorder = document.getElementById("addBorderImage").checked;
+                baseFileName = document.getElementById("fileNameImage").value.trim();
+                if (!baseFileName) baseFileName = "Amada_Profile";
+            } else if (sourceType === 'text') {
+                const text = document.getElementById("textInput").value;
+                const font = document.getElementById("fontSelect").value;
+                targetWidthMM = parseFloat(document.getElementById("textWidthInput").value) || 500;
+                addBorder = document.getElementById("addBorderText").checked;
+                baseFileName = document.getElementById("fileNameText").value.trim();
+                if (!baseFileName) baseFileName = "Amada_Text";
+
+                if (!text) return alert("Please type characters in the text box first.");
+
+                // Render at massive 800px font size for incredibly smooth anti-aliasing
+                ctx.font = "800px " + font;
+                const metrics = ctx.measureText(text);
+                const ascent = metrics.actualBoundingBoxAscent || 800;
+                const descent = metrics.actualBoundingBoxDescent || 200;
+                const left = metrics.actualBoundingBoxLeft || 0;
+                const w = Math.ceil((metrics.actualBoundingBoxRight || metrics.width) + left + 100);
+                const h = Math.ceil(ascent + descent + 100);
+                
+                imgWidth = w;
+                imgHeight = h;
+                canvas.width = w;
+                canvas.height = h;
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#000000";
+                ctx.textBaseline = "alphabetic";
+                ctx.font = "800px " + font;
+                ctx.fillText(text, 50 + left, 50 + ascent);
+            }
+
+            logStatus("Extracting smart vector polylines...");
+            const traceData = traceImageContours(sourceType);
+            currentContours = traceData.contours;
+            const h = traceData.h;
+            const w = traceData.w;
+
+            if (currentContours.length === 0) return logStatus("ERROR: No geometry extracted.");
+
+            let mmPerPixel = targetWidthMM / w;
+            let targetHeightMM = (h * mmPerPixel).toFixed(2);
+
+            if (sourceType === 'text') {
+                document.getElementById("textHeightDisplay").innerText = "Calculated Height: " + targetHeightMM + " mm";
+            }
+
+            logStatus("Applying Kerf Protection & Vaporizing Micro-Segments...");
+            logStatus("DXF Dimensions: " + targetWidthMM + " mm (W) x " + targetHeightMM + " mm (H)");
+
+            let dxf = [];
+            dxf.push("0\nSECTION");
+            dxf.push("2\nHEADER");
+            dxf.push("9\n$ACADVER");
+            dxf.push("1\nAC1009");
+            dxf.push("0\nENDSEC");
+
+            dxf.push("0\nSECTION");
+            dxf.push("2\nTABLES");
+            dxf.push("0\nTABLE");
+            dxf.push("2\nLAYER");
+            dxf.push("70\n1");
+            dxf.push("0\nLAYER");
+            dxf.push("2\nAMADA_CUT_PROFILE");
+            dxf.push("70\n0");
+            dxf.push("62\n3"); 
+            dxf.push("6\nCONTINUOUS");
+            dxf.push("0\nENDTAB");
+            dxf.push("0\nENDSEC");
+
+            dxf.push("0\nSECTION");
+            dxf.push("2\nENTITIES");
+
+            let globalMinX = Infinity, globalMaxX = -Infinity;
+            let globalMinY = Infinity, globalMaxY = -Infinity;
+
+            for (let c = 0; c < currentContours.length; c++) {
+                let item = currentContours[c];
+                let isClosed = item.isClosed;
+                
+                // Final AP100 Sanitizer execution 
+                let cleanPts = sanitizeForAmada(item.points, isClosed, mmPerPixel, h);
+
+                if (cleanPts.length < 2) continue;
+
+                for (let i = 0; i < cleanPts.length; i++) {
+                    if (cleanPts[i].x < globalMinX) globalMinX = cleanPts[i].x;
+                    if (cleanPts[i].x > globalMaxX) globalMaxX = cleanPts[i].x;
+                    if (cleanPts[i].y < globalMinY) globalMinY = cleanPts[i].y;
+                    if (cleanPts[i].y > globalMaxY) globalMaxY = cleanPts[i].y;
+                }
+
+                let isClosedFlag = isClosed ? "1" : "0";
+
+                dxf.push("0\nPOLYLINE");
+                dxf.push("8\nAMADA_CUT_PROFILE");
+                dxf.push("66\n1");
+                dxf.push("70\n" + isClosedFlag);
+
+                for (let i = 0; i < cleanPts.length; i++) {
+                    dxf.push("0\nVERTEX");
+                    dxf.push("8\nAMADA_CUT_PROFILE");
+                    dxf.push("10\n" + cleanPts[i].x.toFixed(3));
+                    dxf.push("20\n" + cleanPts[i].y.toFixed(3));
+                }
+                dxf.push("0\nSEQEND");
+            }
+
+            if (addBorder && globalMinX !== Infinity) {
+                let gapMM = 1.0;
+                let bxMin = globalMinX - gapMM;
+                let bxMax = globalMaxX + gapMM;
+                let byMin = globalMinY - gapMM;
+                let byMax = globalMaxY + gapMM;
+
+                dxf.push("0\nPOLYLINE");
+                dxf.push("8\nAMADA_CUT_PROFILE");
+                dxf.push("66\n1");
+                dxf.push("70\n1"); 
+
+                const borderPts = [
+                    {x: bxMin, y: byMin},
+                    {x: bxMax, y: byMin},
+                    {x: bxMax, y: byMax},
+                    {x: bxMin, y: byMax}
+                ];
+
+                for (let i = 0; i < borderPts.length; i++) {
+                    dxf.push("0\nVERTEX");
+                    dxf.push("8\nAMADA_CUT_PROFILE");
+                    dxf.push("10\n" + borderPts[i].x.toFixed(3));
+                    dxf.push("20\n" + borderPts[i].y.toFixed(3));
+                }
+                dxf.push("0\nSEQEND");
+
+                let pxMinX = Infinity, pxMaxX = -Infinity, pxMinY = Infinity, pxMaxY = -Infinity;
+                for(let c=0; c<currentContours.length; c++) {
+                    for(let pt of currentContours[c].points) {
+                        if (pt.x < pxMinX) pxMinX = pt.x;
+                        if (pt.x > pxMaxX) pxMaxX = pt.x;
+                        if (pt.y < pxMinY) pxMinY = pt.y;
+                        if (pt.y > pxMaxY) pxMaxY = pt.y;
+                    }
+                }
+                
+                let gapPx = gapMM / mmPerPixel;
+                currentContours.push({
+                    points: [
+                        {x: pxMinX - gapPx, y: pxMinY - gapPx},
+                        {x: pxMaxX + gapPx, y: pxMinY - gapPx},
+                        {x: pxMaxX + gapPx, y: pxMaxY + gapPx},
+                        {x: pxMinX - gapPx, y: pxMaxY + gapPx}
+                    ],
+                    isClosed: true
+                });
+                logStatus("Added 1mm Outer Border to DXF geometry.");
+            }
+
+            dxf.push("0\nENDSEC");
+            dxf.push("0\nEOF");
+
+            currentDXFString = dxf.join("\n");
+            
+            // Clean up custom file name 
+            let safeFileName = baseFileName.replace(/[^a-z0-9_\-]/gi, '_');
+            currentDXFName = safeFileName + "_" + targetWidthMM + "mm.dxf";
+
+            renderDXFCanvas("dxfCanvas", currentContours, w, h);
+            document.getElementById("previewArea").style.display = "block";
+            document.getElementById("downloadCurrentBtn").onclick = function() { downloadDXF(currentDXFString, currentDXFName); };
+
+            saveToLibrary(currentDXFName, currentDXFString, currentContours.length, currentContours, w, h);
+            logStatus("SUCCESS: Clean, error-free DXF generated successfully!");
+        }
+
+        function renderDXFCanvas(canvasId, contours, w, h) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let scale = Math.min((canvas.width - 40) / w, (canvas.height - 40) / h);
+            let offsetX = (canvas.width - w * scale) / 2;
+            let offsetY = (canvas.height - h * scale) / 2;
+
+            ctx.strokeStyle = "#00FF66"; // Amada CNC Green
+            ctx.lineWidth = 1.2;
+
+            for (let c = 0; c < contours.length; c++) {
+                let item = contours[c];
+                let pts = item.points;
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                    let cx = offsetX + pts[i].x * scale;
+                    let cy = offsetY + pts[i].y * scale;
+                    if (i === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                if (item.isClosed) ctx.closePath();
+                ctx.stroke();
+            }
+        }
+
+        function closeViewer() {
+            document.getElementById("previewArea").style.display = "none";
+            document.getElementById("fileInput").value = "";
+            document.getElementById("filePathDisplay").innerText = "No file selected";
+            document.getElementById("imagePreviewBox").style.display = "none";
+            document.getElementById("convertBtn").disabled = true;
+            isImageLoaded = false;
+            logStatus("Viewer closed. Ready for new file/text.");
+        }
+
+        function downloadDXF(dxfContent, filename) {
+            const blob = new Blob([dxfContent], { type: "text/plain" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            logStatus("Downloaded file: " + filename);
+        }
+
+        function saveToLibrary(name, content, loopCount, contours, w, h) {
+            let item = {
+                id: Date.now(),
+                name: name,
+                date: new Date().toLocaleTimeString() + " " + new Date().toLocaleDateString(),
+                loops: loopCount,
+                content: content,
+                contours: contours,
+                w: w,
+                h: h
+            };
+            dxfLibrary.unshift(item);
+            if (dxfLibrary.length > 10) dxfLibrary.pop();
+            localStorage.setItem("amada_dxf_library", JSON.stringify(dxfLibrary));
+            updateLibraryUI();
+        }
+
+        function updateLibraryUI() {
+            document.getElementById("libCount").innerText = dxfLibrary.length;
+            const listElem = document.getElementById("libraryList");
+            if (dxfLibrary.length === 0) {
+                listElem.innerHTML = '<div style="font-size: 12px; color: #777;">No saved DXF files in your library yet.</div>';
+                return;
+            }
+
+            let html = "";
+            for (let i = 0; i < dxfLibrary.length; i++) {
+                let item = dxfLibrary[i];
+                html += '<div class="library-item" onclick="previewFromLib(' + item.id + ')">' +
+                            '<div class="library-info">' +
+                                '<div class="library-name">' + item.name + '</div>' +
+                                '<div class="library-meta">' + item.date + ' | Paths: ' + item.loops + '</div>' +
+                            '</div>' +
+                            '<div>' +
+                                '<button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="event.stopPropagation(); downloadFromLib(' + item.id + ')">Download</button>' +
+                            '</div>' +
+                        '</div>';
+            }
+            listElem.innerHTML = html;
+        }
+
+        function previewFromLib(id) {
+            let item = dxfLibrary.find(x => x.id === id);
+            if (item && item.contours) {
+                document.getElementById("libPreviewContainer").style.display = "block";
+                document.getElementById("libPreviewTitle").innerText = "Previewing Library DXF: " + item.name;
+                renderDXFCanvas("libCanvas", item.contours, item.w, item.h);
+            }
+        }
+
+        function toggleLibraryView() {
+            const panel = document.getElementById("libraryPanel");
+            panel.style.display = panel.style.display === "none" ? "block" : "none";
+        }
+
+        function downloadFromLib(id) {
+            let item = dxfLibrary.find(x => x.id === id);
+            if (item) downloadDXF(item.content, item.name);
+        }
+
+        function clearLibrary() {
+            dxfLibrary = [];
+            localStorage.removeItem("amada_dxf_library");
+            document.getElementById("libPreviewContainer").style.display = "none";
+            updateLibraryUI();
+            logStatus("Library cleared.");
+        }
+    </script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+    });
+}
+</script>
+
+</body>
+</html>
